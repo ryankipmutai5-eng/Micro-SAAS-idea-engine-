@@ -57,17 +57,24 @@ export default function App() {
     setGenerated(false);
 
     const userPrompt = `Generate a micro-SaaS idea for:
-- Sector: \${sector}
-- Startup budget: \${budget}
-- Founder skill level: \${skill}
+- Sector: ${sector}
+- Startup budget: ${budget}
+- Founder skill level: ${skill}
 - Market: Kenya (Nairobi + upcountry)`;
 
     try {
+      // NOTE: Directly calling the Anthropic API from the frontend exposes the API key.
+      // This is acceptable for this prototype, but a backend proxy should be used for production.
       const res = await fetch("https://api.anthropic.com/v1/messages", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { 
+          "Content-Type": "application/json",
+          "x-api-key": import.meta.env.VITE_ANTHROPIC_API_KEY,
+          "anthropic-version": "2023-06-01",
+          "anthropic-dangerous-direct-browser-access": "true"
+        },
         body: JSON.stringify({
-          model: "claude-sonnet-4-20250514",
+          model: "claude-3-5-sonnet-20240620",
           max_tokens: 1000,
           system: systemPrompt,
           messages: [{ role: "user", content: userPrompt }],
